@@ -1,131 +1,106 @@
 import java.util.Scanner;
 
 public class MyCalculator {
-    public static void main(String[] args) {
-        Scanner input = new Scanner(System.in);
-        String startOver = "Y";
 
-        while (startOver.equalsIgnoreCase("Y")) {
+    public static String readMode(Scanner input) {
+        System.out.print("Enter the calculator mode: Standard/Scientific? ");
+        String mode = input.next();
+        while (!mode.equalsIgnoreCase("Standard") && !mode.equalsIgnoreCase("Scientific")) {
+            System.out.println("Invalid mode " + mode);
             System.out.print("Enter the calculator mode: Standard/Scientific? ");
-            String mode = input.next();
+            mode = input.next();
+        }
+        return mode;
+    }
 
-            while (!mode.equalsIgnoreCase("Standard") && !mode.equalsIgnoreCase("Scientific")) {
-                System.out.println("Invalid mode " + mode);
-                System.out.print("Enter the calculator mode: Standard/Scientific? ");
-                mode = input.next();
+    public static String readOperator(Scanner input, Calculator calculator) {
+        System.out.print("Enter an operator (" + calculator.getOperatorList() + "): ");
+        String operation = input.next();
+        while (!calculator.isValidOperator(operation)) {
+            System.out.println("Invalid operator " + operation);
+            System.out.print("Enter an operator (" + calculator.getOperatorList() + "): ");
+            operation = input.next();
+        }
+        return operation;
+    }
+
+    public static double readNumber(Scanner input) {
+        while (!input.hasNextDouble()) {
+            System.out.println("Invalid number " + input.next() + ". Try again.");
+        }
+        return input.nextDouble();
+    }
+
+    public static int readCount(Scanner input) {
+        System.out.print("How many numbers (2 to 100)? ");
+        int count = 0;
+        while (count < 2 || count > 100) {
+            if (input.hasNextInt()) {
+                count = input.nextInt();
+            } else {
+                input.next();
+                count = 0;
             }
-
-            String operation;
-
-            if (mode.equalsIgnoreCase("Standard")) {
-                System.out.println("The calculator will operate in standard mode.");
-                System.out.print("Enter '+' for addition, '-' for subtractions, '*' for multiplication, '/' for division: ");
-                operation = input.next();
-
-                while (!(operation.equals("+") || operation.equals("-") || operation.equals("*") || operation.equals("/"))) {
-                    System.out.println("Invalid operator " + operation);
-                    System.out.print("Enter '+' for addition, '-' for subtractions, '*' for multiplication, '/' for division: ");
-                    operation = input.next();
-                }
-            } 
-            else {
-                System.out.println("The calculator will operate in scientific mode.");
-                System.out.print("Enter '+' for addition, '-' for subtractions, '*' for multiplication, '/' for division, 'sin' for sin x, 'cos' for cos x, 'tan' for tan x: ");
-                operation = input.next();
-
-                while (!(operation.equals("+") || operation.equals("-") || operation.equals("*") || operation.equals("/")
-                        || operation.equalsIgnoreCase("sin") || operation.equalsIgnoreCase("cos")
-                        || operation.equalsIgnoreCase("tan"))) {
-                    System.out.println("Invalid operator " + operation);
-                    System.out.print("Enter '+' for addition, '-' for subtractions, '*' for multiplication, '/' for division, 'sin' for sin x, 'cos' for cos x, 'tan' for tan x: ");
-                    operation = input.next();
-                }
-            }
-
-            double result;
-
-            if (operation.equalsIgnoreCase("sin")) {
-                System.out.print("Enter a number in radians to find the sine: ");
-                double number = input.nextDouble();
-                result = Math.sin(number);
-                System.out.println("Result: " + result);
-            } 
-            else if (operation.equalsIgnoreCase("cos")) {
-                System.out.print("Enter a number in radians to find the cosine: ");
-                double number = input.nextDouble();
-                result = Math.cos(number);
-                System.out.println("Result: " + result);
-            } 
-            else if (operation.equalsIgnoreCase("tan")) {
-                System.out.print("Enter a number in radians to find the tangent: ");
-                double number = input.nextDouble();
-                result = Math.tan(number);
-                System.out.println("Result: " + result);
-            } 
-            else {
-                String word;
-
-                if (operation.equals("+")) {
-                    word = "add";
-                } 
-                else if (operation.equals("-")) {
-                    word = "subtract";
-                } 
-                else if (operation.equals("*")) {
-                    word = "multiply";
-                } 
-                else {
-                    word = "divide";
-                }
-
-                System.out.print("How many numbers do you want to " + word + "?: ");
-                int count = input.nextInt();
-
-                while (count < 2) {
-                    System.out.print("Please enter 2 or more numbers: ");
-                    count = input.nextInt();
-                }
-
-                System.out.print("Enter " + count + " numbers: ");
-                result = input.nextDouble();
-                boolean validCalculation = true;
-
-                for (int i = 2; i <= count; i++) {
-                    double number = input.nextDouble();
-
-                    if (operation.equals("+")) {
-                        result = result + number;
-                    } 
-                    else if (operation.equals("-")) {
-                        result = result - number;
-                    } 
-                    else if (operation.equals("*")) {
-                        result = result * number;
-                    } 
-                    else {
-                        if (number == 0) {
-                            System.out.println("Cannot divide by zero.");
-                            validCalculation = false;
-                            break;
-                        }
-                        result = result / number;
-                    }
-                }
-
-                if (validCalculation) {
-                    System.out.println("Result: " + result);
-                }
-            }
-
-            System.out.print("Do you want to start over? (Y/N) ");
-            startOver = input.next();
-
-            while (!startOver.equalsIgnoreCase("Y") && !startOver.equalsIgnoreCase("N")) {
-                System.out.print("Please enter Y or N: ");
-                startOver = input.next();
+            if (count < 2 || count > 100) {
+                System.out.print("Please enter a whole number from 2 to 100: ");
             }
         }
+        return count;
+    }
 
+    public static boolean readStartOver(Scanner input) {
+        System.out.print("Do you want to start over? (Y/N) ");
+        String answer = input.next();
+        while (!answer.equalsIgnoreCase("Y") && !answer.equalsIgnoreCase("N")) {
+            System.out.print("Please enter Y or N: ");
+            answer = input.next();
+        }
+        return answer.equalsIgnoreCase("Y");
+    }
+
+    public static void main(String[] args) {
+        Scanner input = new Scanner(System.in);
+        Calculator standard = new Calculator();
+        ScientificCalculator scientific = new ScientificCalculator();
+        CalculationHistory history = new CalculationHistory();
+        boolean startOver = true;
+
+        while (startOver) {
+            String mode = readMode(input);
+            Calculator calculator = standard;
+            if (mode.equalsIgnoreCase("Scientific")) {
+                calculator = scientific;
+            }
+            String operation = readOperator(input, calculator);
+
+            if (scientific.isTrig(operation)) {
+                System.out.print("Enter a number in radians: ");
+                double number = readNumber(input);
+                double result = scientific.calculateTrig(operation, number);
+                System.out.println("Result: " + result);
+                history.add(operation + " " + number + " = " + result);
+            } else {
+                int count = readCount(input);
+                double[] numbers = new double[count];
+                System.out.print("Enter " + count + " numbers: ");
+                for (int i = 0; i < count; i++) {
+                    numbers[i] = readNumber(input);
+                }
+                if (calculator.dividesByZero(operation, numbers)) {
+                    System.out.println("Cannot divide by zero.");
+                } else {
+                    double result = calculator.calculate(operation, numbers);
+                    System.out.println("Result: " + result);
+                    String entry = "" + numbers[0];
+                    for (int i = 1; i < count; i++) {
+                        entry = entry + " " + operation + " " + numbers[i];
+                    }
+                    history.add(entry + " = " + result);
+                }
+            }
+            startOver = readStartOver(input);
+        }
+        history.print();
         System.out.println("Goodbye");
         input.close();
     }
